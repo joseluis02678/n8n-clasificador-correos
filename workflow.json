@@ -1,0 +1,236 @@
+{
+  "name": "Clasificador Correos UNALM",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clasificar-correo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8c686903-7a21-4ea8-a1a3-c27ef4e311b7",
+      "name": "Webhook",
+      "webhookId": "4a9e4426-ba05-4f8a-a5e5-187cad317eba"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const src = $json.body ?? $json;\nconst hoy = $now.setZone('America/Lima').toISODate();\n\nconst prompt = `Eres un asistente que clasifica correos universitarios y convocatorias para un estudiante de Ingeniería Estadística e Informática en Lima, Perú.\nFecha de referencia (hoy): ${hoy}.\n\nClasifica el siguiente correo y devuelve ÚNICAMENTE un objeto JSON válido con estas claves exactas:\n- \"categoria\": una de [\"UNALM\", \"Becas\", \"Hackathons\", \"Practicas\", \"Otros\"]\n- \"prioridad\": una de [\"Alta\", \"Media\", \"Baja\"]\n- \"fecha_limite\": fecha límite en formato \"YYYY-MM-DD\" si aparece en el texto, o null si no aplica\n- \"accion_sugerida\": frase breve en español (máximo 15 palabras)\n- \"resumen\": resumen en 1 oración en español\n\nCorreo:\nRemitente: ${src.remitente ?? \"\"}\nAsunto: ${src.asunto ?? \"\"}\nFecha recibido: ${src.fecha_recibido ?? hoy}\nCuerpo: ${src.cuerpo ?? \"\"}`;\n\nreturn {\n  json: {\n    id: src.id ?? \"\",\n    remitente: src.remitente ?? \"\",\n    asunto: src.asunto ?? \"\",\n    cuerpo: src.cuerpo ?? \"\",\n    fecha_recibido: src.fecha_recibido ?? hoy,\n    gemini_payload: {\n      contents: [{ parts: [{ text: prompt }] }],\n      generationConfig: {\n        temperature: 0.1,\n        responseMimeType: \"application/json\"\n      }\n    }\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c87666cf-d09d-4603-a8e3-c2f2c735bed1",
+      "name": "Preparar Prompt Gemini"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.gemini_payload) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "eaf8e7f6-bbbd-4a78-89e1-61669c2bb7fb",
+      "name": "Gemini API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7EahW40AqaVhMjAt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const meta = $('Preparar Prompt Gemini').item.json;\nconst rawText = $json.candidates?.[0]?.content?.parts?.[0]?.text ?? \"{}\";\nconst limpio = rawText.replace(/^```json\\s*/i, \"\").replace(/```\\s*$/i, \"\").trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(limpio);\n} catch (e) {\n  parsed = { categoria: \"Otros\", prioridad: \"Baja\", accion_sugerida: \"Revisar manualmente\", resumen: rawText.slice(0, 120) };\n}\n\nlet dias_restantes = null;\nif (parsed.fecha_limite) {\n  const hoy = $now.setZone('America/Lima').startOf('day');\n  const limite = DateTime.fromISO(parsed.fecha_limite, { zone: 'America/Lima' });\n  if (limite.isValid) dias_restantes = Math.round(limite.diff(hoy, 'days').days);\n}\nconst alerta_cercana = dias_restantes !== null && dias_restantes >= 0 && dias_restantes <= 7;\n\nreturn { json: { id: meta.id, asunto: meta.asunto, ...parsed, dias_restantes, alerta_cercana } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "0d32f958-59ef-48c1-913f-36e6fe01609e",
+      "name": "Parsear Respuesta"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f8eacb1b-7b04-47bc-9e33-590db72ab39c",
+              "leftValue": "={{ $json.alerta_cercana }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        912,
+        160
+      ],
+      "id": "26e4907a-0406-4f62-87c3-320a4bf9a60c",
+      "name": "¿Deadline Cercano?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f37e516-4248-469b-8f6d-643889e8df99",
+              "name": "mensaje_alerta",
+              "value": "=Vence en {{ $json.dias_restantes }} días: {{ $json.asunto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1040,
+        -64
+      ],
+      "id": "18670282-e3a8-4eed-927a-c2835b584cd5",
+      "name": "Preparar Alerta"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1360,
+        64
+      ],
+      "id": "87a10bb0-eff6-4e7f-bef4-fa0c8950aafd",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Preparar Prompt Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Prompt Gemini": {
+      "main": [
+        [
+          {
+            "node": "Gemini API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API": {
+      "main": [
+        [
+          {
+            "node": "Parsear Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear Respuesta": {
+      "main": [
+        [
+          {
+            "node": "¿Deadline Cercano?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Deadline Cercano?": {
+      "main": [
+        [
+          {
+            "node": "Preparar Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Alerta": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "b392a6b3-cd3f-48ff-aa38-2d340eaeef74",
+  "meta": {
+    "instanceId": "04fc6590c58fba1a52a1bda4c11852e91bd5560628cb97c9789acd5faaa401b7"
+  },
+  "nodeGroups": [],
+  "id": "oNRATCvOEGwuwdX9",
+  "tags": []
+}
