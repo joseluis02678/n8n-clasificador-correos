@@ -1,0 +1,44 @@
+﻿[
+  {
+    "id": "C01",
+    "remitente": "tramites@unalm-ejemplo.edu.pe",
+    "asunto": "Cierre de matrícula verano 2027 - Base de Datos 2",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Estimado estudiante, recuerde validar su matrícula de verano antes del 29 de diciembre de 2026 a las 11:59 p. m. para evitar perder la vacante."
+  },
+  {
+    "id": "C02",
+    "remitente": "convocatorias@becas-ejemplo.gob.pe",
+    "asunto": "Recordatorio: actualización SISFOH y requisitos Beca Permanencia",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Para el proceso informativo 2027, los postulantes deben contar con clasificación vigente. Fecha límite del formulario de interés: 15 de enero de 2027."
+  },
+  {
+    "id": "C03",
+    "remitente": "organizacion@dataleague-ejemplo.pe",
+    "asunto": "Entrega final de pitch y notebook - Hackathon Datos 2027",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Hola equipo, recuerden subir el enlace del repositorio y la presentación en PDF a más tardar el 1 de enero de 2027."
+  },
+  {
+    "id": "C04",
+    "remitente": "talento@empresa-ejemplo.com.pe",
+    "asunto": "Evaluación técnica - Practicante de Analítica y Automatización",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Gracias por postular. Tienes plazo hasta el 20 de enero de 2027 para completar la prueba práctica de SQL y Python."
+  },
+  {
+    "id": "C05",
+    "remitente": "boletin@biblioteca-ejemplo.edu.pe",
+    "asunto": "Horario de atención de biblioteca durante feriados",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Informamos que la sala de estudio permanecerá cerrada los feriados de fin de año y retomará su horario habitual la primera semana de enero."
+  },
+  {
+    "id": "C06",
+    "remitente": "promos@cursos-ejemplo.com",
+    "asunto": "Descuento especial 70% en cursos en línea por fin de año",
+    "fecha_recibido": "2026-12-25",
+    "cuerpo": "Aprovecha nuestra promoción de temporada en cursos grabados. Cancela tu suscripción aquí."
+  }
+]
