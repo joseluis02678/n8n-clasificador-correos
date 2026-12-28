@@ -1,4 +1,4 @@
-﻿# Clasificador de correos con n8n y Gemini
+# Clasificador de correos con n8n y Gemini
 
 Flujo que clasifica correos universitarios y convocatorias, asigna una prioridad,
 extrae la fecha límite y genera una alerta si vence en 7 días o menos.

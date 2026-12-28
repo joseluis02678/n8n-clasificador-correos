@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$WebhookUrl = "http://localhost:5678/webhook/clasificar-correo",
     [string]$DataPath = ".\data\correos_ejemplo.json",
     [int]$DelaySeconds = 5
