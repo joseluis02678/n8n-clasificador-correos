@@ -20,7 +20,7 @@ Incluye dos flujos listos para importar en n8n:
 - **Equipos comerciales y de operaciones:** la misma arquitectura se adapta directamente para clasificar leads (WhatsApp, formularios o correo), priorizar solicitudes urgentes y disparar alertas de seguimiento.
 - **Equipos de automatización:** plantilla base en n8n con prácticas de producción (`responseSchema`, defensa contra *prompt injection*, reintentos, Docker y suite automatizada de evaluación).
 
-![Flujo en n8n](assets/flujo.jpg)
+![Flujo en n8n](assets/flujo_v2.jpg)
 
 ## Arquitectura del flujo
 
@@ -63,7 +63,7 @@ Ejecutado sobre **20 correos reales** vía Gmail OAuth2 (`20 / 20` con `estado: 
 | `.env.example` | Plantilla de variables de entorno |
 | `data/correos_ejemplo.json` | Dataset de pruebas con 10 casos y salidas esperadas |
 | `scripts/probar_webhook.ps1` | Suite de evaluación automatizada (precisión, latencia y reporte JSON) |
-| `assets/flujo.jpg` | Diagrama visual del flujo |
+| `assets/flujo_v2.jpg` | Diagrama visual del flujo |
 
 ## Despliegue rápido
 
